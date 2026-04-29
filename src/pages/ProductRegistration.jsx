@@ -94,7 +94,18 @@ export default function ProductRegistration() {
           </div>
           <div className="form-group">
             <label>分類 *</label>
-            <input value={form.category} onChange={(e) => setField('category', e.target.value)} placeholder="例: ドリンク" required />
+            <input
+              list="category-options"
+              value={form.category}
+              onChange={(e) => setField('category', e.target.value)}
+              placeholder="例: ドリンク"
+              required
+            />
+            <datalist id="category-options">
+              {[...new Set(products.map((p) => p.category))].filter(Boolean).sort().map((cat) => (
+                <option key={cat} value={cat} />
+              ))}
+            </datalist>
           </div>
           <div className="form-group">
             <label>価格（税込）*</label>
