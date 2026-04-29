@@ -53,6 +53,21 @@ function setupDatabase() {
       stock INTEGER NOT NULL DEFAULT 0,
       image_path TEXT
     );
+    CREATE TABLE IF NOT EXISTS sales (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      total INTEGER NOT NULL,
+      received INTEGER NOT NULL,
+      change INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    );
+    CREATE TABLE IF NOT EXISTS sale_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      sale_id INTEGER NOT NULL,
+      product_name TEXT NOT NULL,
+      price INTEGER NOT NULL,
+      qty INTEGER NOT NULL,
+      FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE
+    );
   `);
 }
 
@@ -102,6 +117,33 @@ function setupIpcHandlers() {
       }
     });
     update(items);
+    return { ok: true };
+  });
+
+  // 会計を保存
+  ipcMain.handle('sales:create', (_, { total, received, change, items }) => {
+    const insertSale = db.prepare('INSERT INTO sales (total, received, change) VALUES (?, ?, ?)');
+    const insertItem = db.prepare('INSERT INTO sale_items (sale_id, product_name, price, qty) VALUES (?, ?, ?, ?)');
+    const save = db.transaction(() => {
+      const { lastInsertRowid } = insertSale.run(total, received, change);
+      for (const item of items) {
+        insertItem.run(lastInsertRowid, item.name, item.price, item.qty);
+      }
+      return lastInsertRowid;
+    });
+    return { id: save() };
+  });
+
+  // 会計履歴を取得（新しい順）
+  ipcMain.handle('sales:getAll', () => {
+    const sales = db.prepare('SELECT * FROM sales ORDER BY id DESC').all();
+    const getItems = db.prepare('SELECT * FROM sale_items WHERE sale_id = ?');
+    return sales.map((s) => ({ ...s, items: getItems.all(s.id) }));
+  });
+
+  // 会計履歴を削除
+  ipcMain.handle('sales:delete', (_, id) => {
+    db.prepare('DELETE FROM sales WHERE id=?').run(id);
     return { ok: true };
   });
 

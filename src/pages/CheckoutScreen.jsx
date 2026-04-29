@@ -11,6 +11,12 @@ export default function CheckoutScreen({ cart, onComplete, onBack }) {
   async function handleComplete() {
     if (receivedNum < total) return;
     await window.api.products.decrementStock(cart.map((i) => ({ id: i.id, qty: i.qty })));
+    await window.api.sales.create({
+      total,
+      received: receivedNum,
+      change,
+      items: cart.map((i) => ({ name: i.name, price: i.price, qty: i.qty })),
+    });
     setDone(true);
   }
 

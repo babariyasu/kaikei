@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import ProductRegistration from './pages/ProductRegistration';
 import SalesScreen from './pages/SalesScreen';
 import CheckoutScreen from './pages/CheckoutScreen';
+import SalesHistory from './pages/SalesHistory';
 
-const PAGES = { sales: '販売', registration: '商品登録' };
+const PAGES = { sales: '販売', history: '会計履歴', registration: '商品登録' };
 
 export default function App() {
   const [page, setPage] = useState('sales');
@@ -45,6 +46,7 @@ export default function App() {
         {page === 'checkout' && cart && (
           <CheckoutScreen cart={cart} onComplete={handleComplete} onBack={handleBack} />
         )}
+        {page === 'history' && <SalesHistory />}
         {page === 'registration' && <ProductRegistration />}
       </main>
     </>
