@@ -4,10 +4,11 @@
   "description": "オフライン対応レジシステム",
   "main": "electron/main.js",
   "scripts": {
-    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && npx --no-install electron .\"",
     "build": "vite build && electron-builder",
     "vite": "vite",
-    "electron": "electron ."
+    "electron": "npx --no-install electron .",
+    "postinstall": "electron-rebuild -f -w better-sqlite3"
   },
   "repository": {
     "type": "git",
@@ -16,7 +17,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/babariyasu/kaikei/issues"
   },
@@ -24,7 +24,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.0.1",
     "concurrently": "^9.2.1",
-    "electron": "^41.3.0",
+    "electron": "^33.4.11",
     "electron-builder": "^26.8.1",
     "vite": "^8.0.10",
     "wait-on": "^9.0.5"
